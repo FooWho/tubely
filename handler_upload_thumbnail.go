@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"fmt"
 	"io"
 	"mime"
@@ -72,7 +74,12 @@ func (cfg *apiConfig) handlerUploadThumbnail(w http.ResponseWriter, r *http.Requ
 		respondWithError(w, http.StatusUnauthorized, "Not authorized to update this video", nil)
 		return
 	}
-	fileName := videoIDString
+	//fileName := videoIDString
+	key := make([]byte, 32)
+	rand.Read(key)
+	base64fileName := make([]byte, base64.RawURLEncoding.EncodedLen(len(key)))
+	base64.RawURLEncoding.Encode(base64fileName, key)
+	fileName := string(base64fileName)
 	fileExtension := strings.SplitAfter(mediaType, "/")[1]
 	fileName = fileName + "." + fileExtension
 	filePath := filepath.Join(cfg.assetsRoot, fileName)
